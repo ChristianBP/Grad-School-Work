@@ -1,0 +1,226 @@
+
+\documentclass{article}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[left=2cm, right=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage[dvipsnames]{xcolor}
+
+\graphicspath{ {../screenshots/} }
+
+\lstdefinelanguage{FASTA}{
+    morecomment=[l]{>},
+    commentstyle=\color{Bittersweet}\bfseries,
+}
+
+\lstset{
+    language=FASTA,
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    breakindent=0pt,
+    postbreak=\mbox{\textcolor{darkgray}{$\hookrightarrow$}\space},
+    frame=TLRB,
+    rulesepcolor=\color{Emerald}
+}
+
+\title{Applied Bioinformatics Take-home Project}
+\author{Christian Parker \\ CXP22004}
+
+\begin{document}
+
+\maketitle
+
+
+\begin{enumerate}
+    % Problem 1
+    \item
+    I searched for the sequence using BLASTP.
+
+    \begin{center}
+        \includegraphics[scale=.1]{blastp query}
+    \end{center}
+
+    \begin{center}
+        \includegraphics[scale=.1]{blastp results}
+    \end{center}
+
+    BLASTP returned 100\% Query Cover and Identity for:
+    \begin{quote}
+        \textbf{large ribosomal subunit protein uL4m isoform a}
+
+        (Accession: \href{https://www.ncbi.nlm.nih.gov/protein/NP_057040.2?report=genbank&log$=protalign&blast_rank=1&RID=GF14KM8E014}{NP\_057040})
+    \end{quote}
+
+    Under Related Information for the protein, I clicked the link to see the associated gene:
+    \begin{quote}
+        \textbf{MRPL4 - mitochondrial ribosomal protein L4}
+
+        (Gene ID: \href{https://www.ncbi.nlm.nih.gov/gene?term=NP_057040[Protein%20Accession]&RID=GF14KM8E014&log$=genealign&blast_rank=1}{51073})
+    \end{quote}
+
+    % Problem 2
+    \item
+    The best mRNA sequence can be found by finding the GenBank entry for \href{https://www.ncbi.nlm.nih.gov/protein/NP_057040.2?report=genbank&log$=protalign&blast_rank=1&RID=GF14KM8E014}{NP\_057040}
+    protein on NCBI, then finding the accession number of the REFSEQ within DBSOURCE.
+
+    \begin{quote}
+        \textbf{Homo sapiens mitochondrial ribosomal protein L4 (MRPL4), transcript variant 1, mRNA}
+
+        (Accession: \href{https://www.ncbi.nlm.nih.gov/nuccore/NM_015956.3}{NM\_015956})
+    \end{quote}
+
+    \lstinputlisting[title=mRNA Sequence FASTA]{../sequences/q2.fasta}
+
+    \newpage
+    Alignment generated using Biopython's CodonAligner:
+
+    \lstinputlisting{../alignments/q2_alignment_view.txt}
+
+    % Problem 3
+    \item Exon coordinates for the mRNA sequence can be found in the FEATURES section of
+    the \href{https://www.ncbi.nlm.nih.gov/nuccore/NM_015956.3}{NM\_015956} GenBank entry on NCBI.
+
+    Exon coordinates for the hg38 genomic DNA sequence can be found using the following steps:
+
+    \begin{enumerate}
+        \item Find the \href{https://www.ncbi.nlm.nih.gov/gene?term=NP_057040[Protein%20Accession]&RID=GF14KM8E014&log$=genealign&blast_rank=1}{MRPL4} gene on NCBI
+        \item Under 'Genomic regions, transcripts, and products' select 'Go to nucleotide: \href{https://www.ncbi.nlm.nih.gov/nuccore/NC_000019.10?report=genbank&from=10251951&to=10260055}{GenBank}'
+        \item Find the mRNA feature for 'mitochondrial ribosomal protein L4, transcript variant 1'
+        \item Observe that join(...) represents the start and end locations of every
+        exon relative to the genomic region start coordinate
+        \item Add the genomic region start coordinate (minus 1 since the ranges are inclusive)
+        to each of the join(...) coordinates to get the genomic coordinates for every exon.
+    \end{enumerate}
+
+    \begin{table}[H]
+        \centering
+        \begin{tabular}{c c | c c}
+            \multicolumn{2}{c}{mRNA} & \multicolumn{2}{c}{hg38 - Chromosome 19} \\
+            \hline
+            Start & End & Start & End \\
+            \hline
+            1 & 97 & 10252214 & 10252310 \\
+            98 & 164 & 10252397 & 10252463 \\
+            165 & 315 & 10252551 & 10252701 \\
+            316 & 367 & 10254589 & 10254640 \\
+            368 & 485 & 10256708 & 10256825 \\
+            486 & 592 & 10258222 & 10258328 \\
+            593 & 702 & 10258413 & 10258522 \\
+            703 & 779 & 10258609 & 10258685 \\
+            780 & 1218 & 10259617 & 10260055 \\
+        \end{tabular}
+    \end{table}
+
+    \newpage
+    % Problem 4
+    \item
+    Protein sequences can be found by clicking the FASTA link on each protein's NCBI page.
+
+    \lstinputlisting[title=Protein Sequences FASTA]{../sequences/q4.fasta}
+
+    \newpage
+    % Problem 5
+    \item
+    Alignment created using \(sequences/q4.fasta\) and MUSCLE.
+
+    \lstinputlisting[title=Protein Sequence Alignment FASTA]{../alignments/q5.fasta}
+
+    \begin{center}
+        \textbf{\large UPGMA tree of protein sequences using Jones-Taylor-Thornton (JTT) model}
+    \end{center}
+    \begin{center}
+        \includegraphics[scale=.2]{q5}
+    \end{center}
+
+    \newpage
+    % Problem 6
+    \item
+    CDS can be found by pulling up the mRNA entry for each protein on NCBI, then selecting
+    'Send to:' \(\rightarrow\) 'Coding Sequences' \(\rightarrow\) 'Create File'.
+
+    \lstinputlisting[title=CDS FASTA]{../sequences/q6.fasta}
+
+    \newpage
+    % Problem 7
+    \item
+    Alignment created using the FASTA from Q6 and MUSCLE.
+
+    \lstinputlisting[title=CDS Alignment FASTA]{../alignments/q7-8.fasta}
+
+    \begin{center}
+        \textbf{\large UPGMA tree of CDS using Kimura 2-parameter model}
+    \end{center}
+    \begin{center}
+        \includegraphics[scale=.2]{q7}
+    \end{center}
+
+    % Problem 8
+    \item
+    The same alignment from Q7 was used.
+
+    \begin{center}
+        \textbf{\large Maximal Likelihood tree of CDS using Kimura 2-parameter model}
+    \end{center}
+    \begin{center}
+        \includegraphics[scale=.2]{q8}
+    \end{center}
+
+    % Problem 9
+    \item
+    Every construction method results in the identical topology. Mouse and rat form
+    a rodent clade. Humans join to form a mammalian clade, followed by fish to form
+    vertebrates. Lastly, flies are the outgroup.
+
+    In my bootstrapping attempts, I got the same tree every time with bootstrap values
+    of 100\%. This implies that the trees are highly stable.
+    
+    The consistent topology across different sequence types and tree-building methods,
+    along with the stability during bootstrapping, provide strong support for the
+    evolutionary relationships represented by the tree.
+
+    Further support comes from the similarity of pairwise distances between species:
+
+    \begin{table}[H]
+        \centering
+        \caption*{Species-Species Distances}
+        \begin{tabular}{c  c  c  c}
+            & UPGMA (JTT) & UPGMA (K2P) & ML (K2P) \\
+            \hline
+            Mouse-Rat & .06 & .06 & .06 \\
+            Mouse-Human & .21 & .24 & .25 \\
+            Rat-Fish & .56 & .52 & .56 \\
+            Human-Fly & .98 & .75 & .79 \\
+            Fish-Fly & .97 & .75 & .86 \\
+        \end{tabular}
+    \end{table}
+
+    UPGMA assumes constant evolutionary rate among lineages, whereas Maximum Likelihood
+    does not. This is clearly seen when comparing distances from a clade's most recent
+    common ancestor to its descendant species. Those distances are nearly identical for
+    UPGMA, whereas ML distances have more variation.
+
+    \begin{table}[H]
+        \centering
+        \caption*{Distances from Clade MRCA to Descendants}
+        \begin{tabular}{c | c | c | c | c | c}
+            Method & Clade & Mouse & Rat & Human & Fish \\
+            \hline
+            UPGMA (JTT) & Rodents & .03 & .03 & \\
+            UPGMA (JTT) & Mammals & .10 & .10 & .11 \\
+            UPGMA (JTT) & Vertebrates & .28 & .28 & .29 & .28 \\
+
+            UPGMA (K2P) & Rodents & .03 & .03 & \\
+            UPGMA (K2P) & Mammals & .12 & .12 & .12 \\
+            UPGMA (K2P) & Vertebrates & .26 & .26 & .26 & .26 \\
+
+            ML (K2P) & Rodents & .04 & .02 & \\
+            ML (K2P) & Mammals & .14 & .12 & .11 \\
+            ML (K2P) & Vertebrates & .27 & .25 & .24 & .31 \\
+        \end{tabular}
+    \end{table}
+
+\end{enumerate}
+
+\end{document}

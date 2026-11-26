@@ -1,0 +1,36 @@
+Human protein sequences:
+
+MLQFVRAGARAWLRPTGSQGLSSLAEEAARATENPEQVASEGLPEPVLRKVELPVPTHRRPVQAWVESLR
+GFEQERVGLADLHPDVFATAPRLDILHQVAMWQKNFKRISYAKTKTRAEVRGGGRKPWPQKGTGRARHGS
+IRSPLWRGGGVAHGPRGPTSYYYMLPMKVRALGLKVALTVKLAQDDLHIMDSLELPTGDPQYLTELAHYR
+RWGDSVLLVDLTHEEMPQSIVEATSRLKTFNLIPAVGLNVHSMLKHQTLVLTLPTVAFLEDKLLWQDSRY
+RPLYPFSLPYSDFPRPLPHATQGPAATPYHC
+
+The protein accession number of the orthologs in multiple species:
+Species Human   : NP_057040
+Species Mouse   : NP_075656
+Species Rat     : NP_001102224
+Species Fish    : NP_001018572
+Species Fly     : NP_524939
+
+Questions:
+(1) please find the human protein/gene name by searching human protein sequences with proper bioinformatics methods
+(2) Please find the best mRNA sequences (both NCBI accession number and FASTA format of sequence) from which this human protein can be produced.Please also provide the alignment between protein sequence and this mRNA sequence.
+(3) Get the coordinates of all exons of this transcript in both mRNA and genomic sequences. Please generate a table with each row being one exon, and including the coordinates of start and end positions for each exon on both mRNA sequence, and hg38 genomic DNA sequence.
+(4) extract all protein sequences based on the accession numbers for all species listed above
+(5) perform phylogenetic analysis by MEGA software to construct UPGMA tree of proteins in all 5 species and show the tree with branch length
+    please use Jones-Taylor-Thornton (JTT) model to correct the substitution rate
+(6) extract the coding region nucleotide sequences from NCBI/UCSC database for each of these 5 proteins
+(7) perform phylogenetic analysis by MEGA software to construct UPGMA tree of CDS in all 5 species and show the tree with branch length
+    please use Kimura 2-parameter model to correct the substitution rate
+(8) perform phylogenetic analysis to construct maximal likelihood tree of CDS in all 5 species by MEGA12 and show the tree with branch length
+    please also use Kimura 2-parameter model (K80) to correct the substitution rate
+(9) compare the two CDS tree and one protein tree, and draw your conclusion.
+(optional) you could also try bootstrapping to test the stability of the trees
+(hint) You may need to use MUSCLE to perform multiple sequence alignment.
+
+
+How to return your project
+
+(1) save all of your results in a MicroSoft Word document with both text and plots
+(2) submit your word document in assignment on CANVAS before 11:59pm on Dec. 6th, 2026.
