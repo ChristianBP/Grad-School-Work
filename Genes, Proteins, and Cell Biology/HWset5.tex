@@ -1,0 +1,778 @@
+
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage[left=2cm, right=2cm]{geometry}
+\usepackage{multicol}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\title{
+    Homework Set 5 \\
+}
+\author{Christian Parker \\ CXP22004}
+
+\begin{document}
+
+\maketitle
+
+\begin{enumerate}
+    % Problem 1
+    \item
+        \begin{enumerate}
+            \item
+                The total number of systems in the ensemble is:
+
+                \(N = \sum_{i} N(E_i) = 10 + 6 + 4 + 3 + 2 + 2 = 27.\)
+                \begin{table}[ht]
+                \centering
+                \renewcommand{\arraystretch}{1.25}
+                \begin{tabular}{| c | c | c |}
+                    \hline
+                    Level & \(N(E_i)\) & \(p(E_i) = N(E_i)/N\) \\
+                    \hline
+                    0 & 10 & \(\frac{10}{27} \approx 0.3704\) \\
+                    1 & 6 & \(\frac{6}{27} \approx 0.2222\) \\
+                    2 & 4 & \(\frac{4}{27} \approx 0.1481\) \\
+                    3 & 3 & \(\frac{3}{27} \approx 0.1111\) \\
+                    4 & 2 & \(\frac{2}{27} \approx 0.0741\) \\
+                    5 & 2 & \(\frac{2}{27} \approx 0.0741\) \\
+                    \hline
+                \end{tabular}
+                \end{table}
+
+                \begin{align*}
+                    \langle E \rangle &= \sum_{i} p(E_i) E_i \\
+                    &= \frac{10(0) + 6(\epsilon) + 4(2\epsilon) + 3(3\epsilon) + 2(4\epsilon) + 2(5\epsilon)}{27} \\
+                    &= \frac{41}{27}\epsilon \\
+                    &\approx 1.5185\epsilon \\
+                    \langle E^2 \rangle &= \sum_{i} p(E_i) E_i^2 \\
+                    &= \frac{10(0) + 6(\epsilon^2) + 4(4\epsilon^2) + 3(9\epsilon^2) + 2(16\epsilon^2) + 2(25\epsilon^2)}{27} \\
+                    &= \frac{131}{27}\epsilon^2 \\
+                    &\approx 4.8519\epsilon^2 \\
+                \end{align*}
+                \begin{align*}
+                    \sigma &= \sqrt{\langle E^2 \rangle - \langle E \rangle^2} \\
+                    &= (\epsilon) \sqrt{\frac{131}{27} - \left(\frac{41}{27}\right)^2} \\
+                    &= (\epsilon) \frac{\sqrt{1856}}{27} \\
+                    &\approx 1.5956\epsilon
+                \end{align*}
+
+            \item
+                \begin{align*}
+                    Q &= \sum_{i} e^{-E_i / k_B T} \\
+                    &= e^0 + e^{-\epsilon / k_B T} \\
+                    &= 1 + e^{-\epsilon / k_B T} \\
+                    \langle E \rangle &= k_B T^2 \left(\frac{\partial \ln Q}{\partial T}\right)_{N,V} \\
+                    &= k_B T^2 \left(\frac{\partial \ln(1 + e^{-\epsilon / k_B T})}{\partial T}\right)_{N,V} \\
+                    &= k_B T^2 \left( \frac{e^{-\epsilon / k_B T}}{1 + e^{-\epsilon / k_B T}} \cdot \frac{\epsilon}{k_B T^2} \right) \\
+                    &= \frac{\epsilon}{1 + e^{\epsilon / k_B T}} \\
+                    \lim_{T \rightarrow 0} \langle E \rangle &= 0 \quad (\text{since } e^{\epsilon / k_B T} \rightarrow \infty) \\
+                    \lim_{T \rightarrow \infty} \langle E \rangle &= \frac{\epsilon}{2} \quad (\text{since } e^{\epsilon / k_B T} \rightarrow 1) \\
+                \end{align*}
+                Using: \(\epsilon_{\text{mol}} = 2.5\text{ kJ mol}^{-1} = 2500\text{ J mol}^{-1}\) (so \(\epsilon / k_B T = \epsilon_{\text{mol}} / RT\)) and \(T = 273.15 + 37 = 310.15\text{ K}\):
+                \begin{align*}
+                    p(\epsilon) &= \frac{e^{-\epsilon / RT}}{Q} \\
+                    &= \frac{e^{-\epsilon / R T}}{1 + e^{-\epsilon / R T}} \\
+                    &= \frac{1}{1 + e^{\epsilon / RT}} \\
+                    &= \frac{1}{1 + e^{\left(\frac{2500\text{ J mol}^{-1}}{(8.314\text{ J mol}^{-1}\text{ K}^{-1}) (310.15\text{ K})} \right)}} \\
+                    &= .275
+                \end{align*}
+
+            \item
+                In a macroscopic system, the probability of observing energy \(E\) is proportional to \(\Omega(E)\exp(-E/k_B T)\), where \(\Omega(E)\) is the degeneracy (number of microstates at energy \(E\)).
+                Although the Boltzmann factor \(\exp(-E/k_B T)\) decreases exponentially with \(E\), \(\Omega(E)\) grows even more rapidly at low energies, causing \(p(E)\) to rise initially before exponential decay dominates at high \(E\).
+                The resulting competition produces a sharp peak in \(p(E)\), unlike the 27-system table where each row represents a single nondegenerate energy level.
+        \end{enumerate}
+
+    % Problem 2
+    \item
+        \begin{enumerate}
+            \item
+                \begin{align*}
+                    L_c &= 10,000\ bp \cdot 0.34 \frac{nm}{bp} \\
+                    &= 3400\ nm \\
+                    n &= \frac{3400\ nm}{100\ nm} \\
+                    &= 34\ segments \\
+                    \langle h^2 \rangle^{\frac{1}{2}} &= l \sqrt{n} \\
+                    &= 100\ nm \cdot \sqrt{34} \\
+                    &= 583.095\ nm \\
+                    \frac{\langle h^2 \rangle^{\frac{1}{2}}}{L_c} &= \frac{583.095\ nm}{3400\ nm} \\
+                    &= .1715
+                \end{align*}
+
+            \item
+                \begin{align*}
+                    P(h) &= 4 \pi h^2 p(h) \\
+                    &= 4 \pi h^2 \left( \frac{3}{2 \pi n l^2} \right)^{3/2} e^{\frac{-3h^2}{2 n l^2}} \\
+                    0 &= \frac{d}{dh} P(h) \\
+                    0 &= 4 \pi \left( \frac{3}{2 \pi n l^2} \right)^{3/2} \left( e^{-\frac{3h^2}{2nl^2}} \right) \left( 2h - \frac{3h^3}{nl^2} \right) \\
+                    0 &= e^{\frac{-3h^2}{2nl^2}} \left( 2h - \frac{3h^3}{nl^2} \right) \\
+                    &e^{\frac{-3h^2}{2nl^2}} \text{ is never 0.} \\
+                    0 &= 2h - \frac{3h^3}{nl^2} \\
+                    0 &= h(2 - \frac{3h^2}{nl^2}) \\
+                \end{align*}
+                The root $h = 0$ is a minimum ($P(0) = 0$ and $P(h) > 0$ for $h > 0$).
+
+                Since $P'(h) > 0$ below and $P'(h) < 0$ above the positive root (with $\langle h^2 \rangle = nl^2$), the maximum occurs at:
+                \begin{align*}
+                    2 &= \frac{3h^2}{\langle h^2 \rangle} \\
+                    h &= \left( \frac{2}{3} \right)^{1/2} \langle h^2 \rangle^{1/2}
+                \end{align*}
+
+                Here $p(h)$ is a probability density per unit volume for the end-to-end vector $\vec{h}$,
+                which is largest at $\vec{h}=\vec{0}$. Converting to the radial distribution of scalar distance
+                $h$ requires multiplying $p(h)$ by the spherical shell factor $4\pi h^2$, which vanishes at $h = 0$
+                and grows with $h$, shifting the most probable distance to $h > 0$.
+
+            \item
+                \begin{align*}
+                    f &= \frac{3 k_B T h}{n l^2} \\
+                    &= \frac{3 k_B (310.15\ K)(1\ \mu m)}{34(100\ nm)^2} \\
+                    &= \frac{3 (310.15)(1.381 \cdot 10^{-23})\ K \mu m \frac{Nm}{K}}{.34\ \mu m^2} \\
+                    &= 3.779 \cdot 10^{-2}\ pN \\
+                    \Delta A_{\text{mol}} &= N_A\left(A(h) - A(0)\right) \\
+                    &= \frac{3 R T h^2}{2 n l^2} \\
+                    &= \frac{3 (8.314 \frac{J}{mol K}) (310.15\ K) (1\ \mu m^2)}{2 (34) (.1\ \mu m)^2} \\
+                    &= 11.376 \frac{kJ}{mol}
+                \end{align*}
+
+                Because a random-flights chain has no energetic interactions among segments, its restoring force is
+                purely entropic (\(A=-TS\), with stretching reducing the number of accessible conformations \(\Omega\)).
+                Raising T magnifies the free-energy cost \(-T \Delta S\) of this entropy loss, increasing the restoring
+                force \(f=\partial A / \partial h \propto T \).
+        \end{enumerate}
+
+    % Problem 3
+    \item
+        \begin{enumerate}
+            \item
+                \begin{align*}
+                    J_{10\text{ kb}} &= \left( \frac{3}{2 \pi n l^2} \right) ^{3/2} \\
+                    &= \left( \frac{3}{2 \pi (34) (100\ nm)^2} \right) ^{3/2} \\
+                    &= 1.664 \cdot 10^{-9} nm^{-3} \\
+                    &= \frac{1.664 \cdot 10^{-9} nm^{-3} \cdot 10^{24} \frac{nm^3}{L}}{6.022 \cdot 10^{23}\ mol^{-1}} \\
+                    &= 2.763 \cdot 10^{-9}\ M \\
+                    \text{Since } J &\propto L^{-3/2}, \\
+                    \frac{J_{100\text{ kb}}}{J_{10\text{ kb}}} &= \left(\frac{100\text{ kb}}{10\text{ kb}}\right)^{-3/2} \\
+                    &= 10^{-3/2} \\
+                    J_{100\text{ kb}} &= J_{10\text{ kb}} \cdot 10^{-3/2} \\
+                    &= \left(2.763 \times 10^{-9}\text{ M}\right) \cdot 10^{-3/2} \\
+                    &= 8.739 \times 10^{-11}\text{ M} \\
+                    \text{For the 10 kb molecule:} \\
+                    \Delta G_{loop} &= -RT \ln(J) \\
+                    &= -8.314 \frac{J}{mol K} \cdot 310.15\ K \cdot \ln(2.763 \cdot 10^{-9}) \\
+                    &= 50.82 \frac{kJ}{mol} \\
+                    \text{For the 100 kb molecule:} \\
+                    \Delta G_{loop} &= -8.314 \frac{J}{mol K} \cdot 310.15\ K \cdot \ln(8.739 \cdot 10^{-11}) \\
+                    &= 59.72 \frac{kJ}{mol} \\
+                \end{align*}
+
+                The random flights chain model is a purely entropic model that assumes freely rotating
+                joints with zero bending resistance. As shown by the figure on the slide Size Dependence
+                of DNA Cyclization, there is a severe enthalpic penalty for cyclization of DNA shorter
+                than about 500bp. Since random flights does not account for this penalty, it greatly
+                overestimates J until the penalty fades.
+
+            \item
+                Random flights: \( \left( \frac{1\ Mb}{100\ kb} \right)^{-1.5} = .0316 \)
+
+                Fractal Globule: \( \left( \frac{1\ Mb}{100\ kb} \right)^{-1} = .1 \)
+
+                Hi-C slope: \( \left( \frac{1\ Mb}{100\ kb} \right)^{-0.8} = .1585 \)
+
+                The single maximum within the 10-nm fiber cyclization band (\(\sim 1\) kb) suggests the validity
+                of the 10nm "beads-on-a-string" model. The absence of a second maximum in the 30-nm fiber
+                cyclization band (\(\sim 30-60\) kb) indicates that, in vivo, interphase chromatin behaves as a
+                flexible 10-nm fiber rather than forming a predominant 30-nm fiber.
+
+            \item
+                Extrusion complexes such as cohesin load onto chromatin and extrude DNA loops until they
+                are halted on each side by CTCF proteins bound at convergently oriented CTCF motifs.
+                This halts extrusion at CTCF-defined boundaries, enriching intra-domain contacts within
+                each TAD while depleting contacts with neighboring regions.
+        \end{enumerate}
+
+    % Problem 4
+    \item
+        \begin{enumerate}
+            \item\ 
+                \begin{table}[ht]
+                \centering
+                \renewcommand{\arraystretch}{1.25}
+                \begin{tabular}{| c | c | c | c | c |}
+                    \hline
+                    t (min) & [A](mM) & Zero Order - [A] & First Order - log[A] & Second Order - 1/[A] \\
+                    \hline
+                    0 & 10 & 10 & 1 & 0.1 \\
+                    10 & 5 & 5 & 0.7 & 0.2 \\
+                    20 & 3.33 & 3.33 & 0.52 & 0.3 \\
+                    30 & 2.5 & 2.5 & 0.4 & 0.4 \\
+                    40 & 2 & 2 & 0.3 & 0.5 \\
+                    \hline
+                \end{tabular}
+                \end{table}
+
+                \begin{tikzpicture}
+                \begin{axis}[
+                    title={Graphical plot test},
+                    xlabel={t (min)},
+                    ylabel={Test Value},
+                    ylabel style={rotate=-90},
+                    xmin=0, xmax=40,
+                    ymin=0, ymax=10,
+                    xtick={0,5,10,15,20,25,30,35,40},
+                    ytick={0,1,2,3,4,5,6,7,8,9,10},
+                    legend pos=north east,
+                    ymajorgrids=true,
+                    xmajorgrids=true,
+                    grid style=dashed,
+                ]
+
+                \addplot[
+                    color=orange,
+                    mark=*,
+                    ]
+                    coordinates {
+                    (0,10)(10,5)(20,3.33)(30,2.5)(40,2)
+                    };
+                \addplot[
+                    color=blue,
+                    mark=*,
+                    ]
+                    coordinates {
+                    (0,1)(10,.7)(20,.52)(30,.4)(40,.3)
+                    };
+                \addplot[
+                    color=purple,
+                    mark=*,
+                    ]
+                    coordinates {
+                    (0,.1)(10,.2)(20,.3)(30,.4)(40,.5)
+                    };
+                \legend{Zero Order - [A], First Order - log[A], Second Order - 1/[A]}
+                    
+                \end{axis}
+                \end{tikzpicture}
+
+                The second order graphical plot test is linear, therefore the
+                reaction is second order with respect to A.
+
+                \begin{align*}
+                    \frac{1}{[A]_t} &= 2kt + \frac{1}{[A]_0} \\
+                    \frac{1}{[A]_1} &= 2k (10\ min) + \frac{1}{[A]_0} \\
+                    \frac{1}{5\ mM} &= 20k\ min + \frac{1}{10\ mM} \\
+                    k &= .005\ mM^{-1} min^{-1} \\
+                    \text{First half-life:} \\
+                    t_{1/2} &= \frac{1}{2k[A]_0} \\
+                    &= \frac{1}{2(.005\ mM^{-1}min^{-1}) (10\ mM)} \\
+                    &= 10\ min \\
+                    \text{Second half-life:} \\
+                    t_{1/4} &= \frac{1}{2k[A]_{t_{1/2}}} \\
+                    &= \frac{1}{2(.005\ mM^{-1}min^{-1}) (5\ mM)} \\
+                    &= 20\ min \\
+                \end{align*}
+
+                The second half-life is 20 min from \(t_{1/2}\), or 30 min from the initial t.
+
+            \item
+                Only for a single elementary reaction does the rate law follow directly from the molecularity
+                of the balanced equation. In general, an overall stoichiometric equation does not reveal the
+                underlying multi-step mechanism or intermediates (such as in
+                \(H_2+Br_2 \rightarrow 2 H Br \)), so the rate law must be determined experimentally.
+
+            \item
+                \begin{align*}
+                    K_{eq} &= \frac{k_1}{k_{-1}} = \frac{.3\ min^{-1}}{.1\ min^{-1}} = 3 \\
+                    K_{eq} &= \frac{[R]_0 - [R]_{eq}}{[R]_{eq}} \\
+                    3 &= \frac{1\ mM - [R]_{eq}}{[R]_{eq}} \\
+                    [R]_{eq} &= .25\ mM \\
+                    \frac{[R]_t - [R]_{eq}}{[R]_0 - [R]_{eq}} &= e^{-\left( k_1 + k_{-1} \right) t} \\
+                    .01 &= e^{-\left( k_1 + k_{-1} \right) t} \\
+                    \ln(.01) &= -\left( .3\ min^{-1} + .1\ min^{-1} \right) t \\
+                    t &= 11.51\ min \\
+                    \text{With \(k_1\) alone (\(k_{-1} = 0\), so \([R]_{eq} = 0\)):} \\
+                    \frac{[R]_t}{[R]_0} &= e^{-k_1 t} \\
+                    .01 &= e^{-k_1 t} \\
+                    \ln(.01) &= -0.3\ min^{-1} t \\
+                    t &= 15.35\ min \\
+                \end{align*}
+
+                When considering both \(k_1\) and \(k_{-1}\), the reaction closes in on equilibrium about
+                1.33 times faster because both the forward and reverse reactions contribute towards closing
+                the distance.
+        \end{enumerate}
+
+    % Problem 5
+    \item
+        \begin{enumerate}
+            \item
+                \begin{align*}
+                    \frac{-d[A]_t}{dt} &= k_1 [A]_t \\
+                    \frac{d[A]_t}{[A]_t} &= -k_1 dt \\
+                    \int_{[A]_0}^{[A]_t}\frac{d[A]_t}{[A]_t} &= -k_1 \int_{0}^{t}dt \\
+                    \ln(\frac{[A]_t}{[A]_0}) &= -k_1 t \\
+                    [A]_t &= [A]_0 \cdot e^{-k_1 t} \\
+                    \frac{-d[B]_t}{dt} &= k_2 [B]_t - k_1 [A]_t \\
+                    \frac{d[B]_t}{dt} + k_2 [B]_t &= k_1 [A]_0 \cdot e^{-k_1 t} \\
+                    e^{k_2 t} \left( \frac{d[B]_t}{dt} + k_2 [B]_t \right) &= e^{k_2 t} k_1 [A]_0 \cdot e^{-k_1 t} \\
+                    \frac{d}{dt} \left( e^{k_2 t} [B]_t \right) &= e^{k_2 t} k_1 [A]_0 \cdot e^{-k_1 t} \\
+                    \int_{0}^{t} \frac{d}{dt} \left( e^{k_2 t} [B]_t \right) dt &= k_1 [A]_0 \int_{0}^{t} e^{(k_2 - k_1) t} dt \\
+                    \left( [B]_t - 0 \right) e^{k_2 t} &= k_1 [A]_0 \frac{e^{(k_2 - k_1) t} - 1}{k_2 - k_1} \\
+                    [B]_t &= \frac{k_1 [A]_0}{k_2 - k_1} \left( e^{-k_1 t} - e^{-k_2 t} \right) \\
+                    [C]_t &= [A]_0 - [A]_t - [B]_t \\
+                    &= [A]_0 - [A]_0 \cdot e^{-k_1 t} - \frac{k_1 [A]_0}{k_2 - k_1} \left( e^{-k_1 t} - e^{-k_2 t} \right) \\
+                    &= [A]_0 \left( 1 - \frac{(k_2-k_1)e^{-k_1 t}}{k_2-k_1} - \frac{k_1 e^{-k_1 t} - k_1 e^{-k_2 t}}{k_2 - k_1} \right) \\
+                    &= [A]_0 \left( 1 - \frac{k_2 e^{-k_1 t} - k_1 e^{-k_2 t}}{k_2-k_1} \right) \\
+                \end{align*}
+
+            \item
+                \begin{align*}
+                    \frac{-d[B]_t}{dt} &= k_2 [B]_t - k_1 [A]_t \\
+                    \frac{d[B]_t}{dt} &= -k_2 \frac{k_1 [A]_0}{k_2 - k_1} \left( e^{-k_1 t} - e^{-k_2 t} \right) + k_1 [A]_0 e^{-k_1 t} \\
+                    \text{Set \( \frac{d[B]_t}{dt} = 0 \) to find the maximum: } \\
+                    0 &= k_1 [A]_0 \left( \frac{k_2 e^{-k_2 t_{max}} - k_1 e^{-k_1 t_{max}}}{k_2 - k_1} \right) \\
+                    k_2 e^{-k_2 t_{max}} &= k_1 e^{-k_1 t_{max}} \\
+                    \frac{k_2}{k_1} &= \frac{e^{-k_1 t_{max}}}{e^{-k_2 t_{max}}} \\
+                    \ln \left( \frac{k_2}{k_1} \right) &= -k_1 t_{max} + k_2 t_{max} \\
+                    t_{max} &= \frac{\ln \left( k_2 / k_1 \right)}{k_2 - k_1} \\
+                    t_{max} &= \frac{\ln \left( .5 / .1 \right)}{(.5 - .1)\ min^{-1}} \\
+                    &= 4.024\ min \\
+                    \frac{[B]_{max}}{[A]_0} &= \frac{k_1 [A]_0}{[A]_0 (k_2 - k_1)} (e^{-k_1 t_{max}} - e^{-k_2 t_{max}}) \\
+                    &= \frac{.1\ min^{-1}}{(.5 - .1)\ min^{-1}} \left( e^{-.1\ min^{-1} (4.024\ min)} - e^{-.5\ min^{-1} (4.024\ min)} \right) \\
+                    &= .1337
+                \end{align*}
+
+            \item
+                \begin{align*}
+                    [C]_t &= [A]_0 \left( 1 - \frac{k_2 e^{-k_1 t}}{k_2 - k_1} + \frac{k_1 e^{-k_2 t}}{k_2 - k_1} \right) \\
+                    \text{When \(k_2 \gg k_1\):} \\
+                    \frac{k_2}{k_2 - k_1} & \approx 1 \\
+                    \frac{k_1}{k_2 - k_1} &\approx 0 \\
+                    \text{Therefore:} \\
+                    [C]_t &\approx [A]_0 (1 - e^{-k_1 t} - 0) = [A]_0 (1 - e^{-k_1 t})
+                \end{align*}
+                Since B is consumed so much faster than it is produced, \([C]_t\) is almost entirely dictated by
+                the rate-limiting step, \(A \xrightarrow{k_1} B\).
+        \end{enumerate}
+
+    % Problem 6
+    \item
+        \begin{enumerate}
+            \item
+                \begin{align*}
+                    k &= k_0 \cdot e^{-\Delta G^\ddag / RT} \\
+                    \text{At \(T = 25^\circ C\):} \\
+                    10^{-3} s^{-1} &= k_0 \cdot e^{\left( \frac{-\Delta G^\ddag}{8.314 \frac{J}{mol K} (298.15\ K)} \right)} \\
+                    -\ln(10^3 s) &= \ln(k_0) + \frac{-\Delta G^\ddag}{8.314 \frac{J}{mol} (298.15)} \\
+                    \ln(k_0) &= \frac{\Delta G^\ddag}{8.314 \frac{J}{mol} (298.15)} - \ln(10^3 s) \\
+                    \text{At \(T = 37^\circ C\):} \\
+                    4 \cdot 10^{-3} s^{-1} &= k_0 \cdot e^{\left( \frac{-\Delta G^\ddag}{8.314 \frac{J}{mol K} (310.15\ K)} \right)} \\
+                    \ln(4)-\ln(10^3 s) &= \ln(k_0) + \frac{-\Delta G^\ddag}{8.314 \frac{J}{mol} (310.15)} \\
+                    \ln(4)-\ln(10^3 s) &= \frac{\Delta G^\ddag}{8.314 \frac{J}{mol} (298.15)} - \ln(10^3 s) + \frac{-\Delta G^\ddag}{8.314 \frac{J}{mol} (310.15)} \\
+                    \ln \left( 4 \right) &= \frac{\Delta G^\ddag}{8.314 \frac{J}{mol}} \left( \frac{1}{298.15} - \frac{1}{310.15} \right) \\
+                    \Delta G^\ddag &= 88.82 \frac{kJ}{mol} \\
+                    \ln(k_0) &= \frac{88.82 \frac{kJ}{mol}}{8.314 \frac{J}{mol} (298.15)} - \ln(10^3 s) \\
+                    k_0 \cdot 10^3 s &= e^{35.83} \\
+                    k_0 &= 3.637 \cdot 10^{12} s^{-1} \\
+                \end{align*}
+
+                Yes, \(k_0 = 3.637 \times 10^{12}\text{ s}^{-1}\) is reasonable because
+                typical bond vibrational frequencies are on the order of
+                \(10^{12}\text{\textendash}10^{13}\text{ s}^{-1}\).
+
+            \item
+                \begin{align*}
+                    \Delta G^\ddag &= 48.82 \frac{kJ}{mol} \\
+                    \text{Rate enhancement } &= \frac{k_e}{k} \\
+                    &= \frac{k_0 \cdot e^{-\frac{\Delta G^\ddag - \Delta \Delta G^\ddag}{RT}}}{k_0 \cdot e^{-\frac{\Delta G^\ddag}{RT}}} \\
+                    &= e^{\frac{\Delta \Delta G^\ddag}{RT}} \\
+                    &= e^{\frac{40000 \frac{J}{mol}}{8.314 \frac{J}{mol K} (310.15\ K)}} \\
+                    &= 5.4568 \cdot 10^6 \\
+                \end{align*}
+
+                \begin{center}
+                    The catalyzed rate is about 5.5 million times the uncatalyzed rate.
+                \end{center}
+
+                \begin{align*}
+                    \frac{10k}{k} &= \frac{k_0 \cdot e^{-\Delta G^\ddag / RT_2}}{k_0 \cdot e^{-\Delta G^\ddag / RT_1}} \\
+                    \ln(10) &= \frac{\Delta G^\ddag}{R} \left( \frac{1}{T_1} - \frac{1}{T_2} \right) \\
+                    \ln(10) &= \frac{88.82 \frac{kJ}{mol}}{8.314 \frac{J}{mol K}} \left( \frac{1}{310.15\ K} - \frac{1}{T_2} \right) \\
+                    2.155 \cdot 10^{-4} K^{-1} &= \frac{1}{310.15\ K} - \frac{1}{T_2} \\
+                    3.009 \cdot 10^{-3} K^{-1} &= \frac{1}{T_2} \\
+                    T_2 &= 332.37\ K \\
+                    &= 59.22^\circ\ C
+                \end{align*}
+
+                The range of temperatures in which an organism can survive is very narrow.
+                Temperature increases have non-specific effects on all reactions.
+
+            \item
+                Binding the substrate into the active site pays the large translational and rotational
+                entropy cost up front (compensated by favorable binding enthalpy and solvent release),
+                pre-organizing the substrate in the ES complex. Because that ordering has already occurred
+                upon binding, reaching the transition state EX\(^\ddag\) from ES requires very little additional
+                entropy loss, dramatically reducing the entropy of activation compared to the uncatalyzed
+                reaction. However, if an enzyme bound the substrate (ES) as tightly as it binds the transition
+                state (EX\(^\ddag\)), both free-energy levels would drop by the same amount. The activation barrier
+                \(\Delta G^\ddag = G(EX^\ddag) - G(ES)\) would therefore remain unchanged, trapping the substrate
+                in a deep ES well and yielding no catalysis.
+        \end{enumerate}
+
+    % Problem 7
+    \item\ 
+        \begin{enumerate}
+            \item\ 
+                \begin{minipage}[c]{0.38\linewidth}
+                    \centering
+                    \renewcommand{\arraystretch}{1.25}
+                    \begin{tabular}{c | c}
+                        \hline
+                        \(\frac{1}{[\text{S}]}\ (\mu\text{M})^{-1}\) & \(\frac{1}{v}\ \frac{\text{min}}{\mu\text{M}}\) \\
+                        \hline
+                        .2 & .05 \\
+                        .1 & .03 \\
+                        .05 & .02 \\
+                        .02 & .014 \\
+                        .01 & .012 \\
+                        \hline
+                    \end{tabular}
+                \end{minipage}
+                \begin{minipage}[c]{0.5\linewidth}
+                    \centering
+                    \begin{tikzpicture}
+                    \begin{axis}[
+                        width=\linewidth,
+                        title={Lineweaver-Burk Plot},
+                        xlabel={\(\frac{1}{[\text{S}]}\ (\mu\text{M})^{-1}\)},
+                        ylabel={\(\frac{1}{v}\ \frac{\text{min}}{\mu\text{M}}\)},
+                        ylabel style={rotate=-90},
+                        xmin=0, xmax=0.2,
+                        ymin=0, ymax=0.05,
+                        xtick={0.05, 0.1, 0.15, 0.2},
+                        ytick={0,.01,.02,.03,.04,.05},
+                        ymajorgrids=true,
+                        xmajorgrids=true,
+                        grid style=dashed,
+                    ]
+
+                    \addplot[
+                        color=blue,
+                        mark=*,
+                        only marks
+                        ]
+                        coordinates {
+                        (.2,.05)(.1,.03)(.05,.02)(.02,.014)(.01,.012)
+                        };
+
+                    \addplot [
+                        domain=0:0.2,
+                        samples=100,
+                        color=teal,
+                    ]
+                        {0.2*x + .01};
+                    \end{axis}
+                    \end{tikzpicture}
+                \end{minipage}
+
+                \begin{align*}
+                    \text{y-intercept} = \frac{1}{V_{max}} &= .01 \frac{min}{\mu M} \\
+                    V_{max} &= 100 \frac{\mu M}{min} \\
+                    \text{slope} = \frac{K_m}{V_{max}} &= 0.2\ min \\
+                    K_m &= 0.2\ min \left( 100 \frac{\mu M}{min} \right) \\
+                    &= 20\ \mu M \\
+                \end{align*}
+
+            \item
+                \begin{align*}
+                    k_{cat} &= \frac{V_{max}}{[E]_0} \\
+                    &= \frac{100 \frac{\mu M}{min}}{10\ nM} \\
+                    &= \frac{10^{-4} M}{10^{-8} M \cdot 60s} \\
+                    &= 1.667 \cdot 10^2 s^{-1} \\
+                    \frac{k_{cat}}{K_m} &= \frac{1.667 \cdot 10^2 s^{-1}}{20 \cdot 10^{-6} M} \\
+                    &= 8.33 \cdot 10^6 M^{-1} s^{-1} \\
+                \end{align*}
+
+            The bounds are:
+
+            protein \qquad \qquad - \(k_{max} = 10^8 \text{--} 10^9 M^{-1} s^{-1}\)
+
+            small molecule \quad - \(k_{max} = 10^{11} M^{-1} s^{-1}\)
+
+            When a protein is involved, the enzyme's specificity constant is
+            1 to 2 orders of magnitude (about \(12\text{--}120\times\)) below the bound,
+            so the enzyme is fairly efficient, but not yet diffusion-limited.
+            With only small molecules, the constant is 4 orders of magnitude
+            (about \(12,000\times\)) below the bound, farther from
+            being diffusion-limited, and less efficient.
+
+            \item
+                Starting from the Michaelis--Menten equation and taking the reciprocal:
+                \begin{align*}
+                    v &= \frac{V_{\max}[\text{S}]}{K_m + [\text{S}]} \\
+                    \frac{1}{v} &= \frac{K_m + [\text{S}]}{V_{\max}[\text{S}]}
+                \end{align*}
+                Multiplying both sides by \([\text{S}]\) gives the Hanes--Woolf form:
+                \[
+                    \frac{[\text{S}]}{v} = \frac{1}{V_{\max}}[\text{S}] + \frac{K_m}{V_{\max}}
+                \]
+                For a plot of \([\text{S}]/v\) against \([\text{S}]\), the slope is
+                \(\dfrac{1}{V_{\max}}\) and the \(y\)-intercept is \(\dfrac{K_m}{V_{\max}}\).
+
+                \begin{tikzpicture}
+                \begin{axis}[
+                    title={Hanes-Wolff Plot},
+                    xlabel={[S]},
+                    ylabel={\(\frac{[S]}{v}\)},
+                    ylabel style={rotate=-90},
+                    xmin=0, xmax=100,
+                    ymin=0, ymax=1.25,
+                    xtick={0,10,20,30,40,50,60,70,80,90,100},
+                    ytick={0,.25,.5,.75,1,1.25},
+                    ymajorgrids=true,
+                    xmajorgrids=true,
+                    grid style=dashed,
+                ]
+
+                \addplot[
+                    color=blue,
+                    mark=*,
+                    only marks
+                    ]
+                    coordinates {
+                    (5,.25)(10,.3)(20,.4)(50,.7)(100,1.2)
+                    };
+
+                \addplot [
+                    domain=0:100,
+                    samples=100,
+                    color=teal,
+                ]
+                    {0.01*x + .2};
+                \end{axis}
+                \end{tikzpicture}
+
+                \begin{align*}
+                    \text{slope} = \frac{1}{V_{max}} &= .01 \frac{min}{\mu M} \\
+                    V_{max} &= 100 \frac{\mu M}{min} \\
+                    \text{y-intercept} = \frac{K_m}{V_{max}} &= 0.2\ min \\
+                    K_m &= 0.2\ min \left( 100 \frac{\mu M}{min} \right) \\
+                    &= 20\ \mu M
+                \end{align*}
+
+            \item
+                \(K_m\) equals the dissociation constant of the ES complex if \(k_{-1} \gg k_2\).
+
+                When \(k_{-1} \gg k_2\), the \(k_2\) in \(K_m\) is overwhelmed by \(k_{-1}\),
+                therefore:
+                \[
+                    K_m = \frac{k_{-1} + k_2}{k_1} \approx \frac{k_{-1}}{k_1} = K_d
+                \]
+
+                When \([S] \ll K_m\), [S] is overwhelmed by \(K_m\), so:
+                \begin{align*}
+                    v &= \frac{V_{max}[S]}{K_m + [S]} \approx \left( \frac{V_{max}}{K_m} \right) [S]
+                    \text{, which is first order.} \\
+                    v &= \frac{100 \frac{\mu M}{min}}{20\ \mu M} 2\ \mu M \\
+                    &= 10 \frac{\mu M}{min}
+                \end{align*}
+        \end{enumerate}
+
+    % Problem 8
+    \item
+        \begin{enumerate}
+            \item\ 
+                \begin{table}[ht]
+                \centering
+                \renewcommand{\arraystretch}{1.25}
+                \begin{tabular}{c | c | c}
+                    \([X^*] (\mu\text{M})\) & n & R \(\left( \frac{[X^*]^n}{K^n + [X^*]^n} \right)\) \\
+                    \hline
+                    .5 & 1 & .3333 \\
+                    1 & 1 & .5 \\
+                    2 & 1 & .6667 \\
+                    .5 & 4 & .0588 \\
+                    1 & 4 & .5 \\
+                    2 & 4 & .9412 \\
+                \end{tabular}
+                \end{table}
+
+                \begin{align*}
+                    R &= \frac{[X^*]^n}{K^n + [X^*]^n} \\
+                    R K^n &= [X^*]^n - R[X^*]^n \\
+                    [X^*] &= K \sqrt[n]{\frac{R}{1 - R}} \\
+                    \frac{[X^*]_{90}}{[X^*]_{10}} &= \frac{K \sqrt[n]{\frac{.9}{1 - .9}}}{K \sqrt[n]{\frac{.1}{1 - .1}}} \\
+                    &= \sqrt[n]{81} \\
+                    \text{For n = 1: } \sqrt[1]{81} &= 81 \\
+                    \text{For n = 4: } \sqrt[4]{81} &= 3 \\
+                \end{align*}
+
+            \item
+                \begin{align*}
+                    Z &= 1 + 2 k_1 [P] + k_1^2 k_{12} [P]^2 \\
+                    &= 1 + 2(1) + k_{12} (1)^2 \\
+                    &= k_{12} + 3
+                \end{align*}
+
+                \begin{table}[ht]
+                \centering
+                \renewcommand{\arraystretch}{2.5}
+                \begin{tabular}{c  l  l | c | c}
+                    &&& \(k_{12} = 1\) & \(k_{12} = 100\) \\
+                    \hline
+                    \(Z =\) && \(k_{12}\) + 3 & 4 & 103 \\
+                    \(p_0 =\) && \(\dfrac{1}{Z}\) & .25 & .0097 \\
+                    \(p_1 =\) & \(\dfrac{2k_1 [P]}{Z} =\) & \(\dfrac{2}{Z}\) & .5 & .0194 \\
+                    \(p_2 =\) & \(\dfrac{k_1^2 k_{12} [P]^2}{Z} =\) & \(\dfrac{k_{12}}{Z}\) & .25 & .9709 \\
+                \end{tabular}
+                \end{table}
+
+                \begin{align*}
+                    k_{12} &= e^{\frac{-\Delta G^\circ_{coop}}{RT}} \\
+                    \ln(100) &= \frac{-\Delta G^\circ_{coop}}{8.314 \frac{J}{mol K} (298.15K)} \\
+                    \Delta G^\circ_{coop} &= -11.415 \frac{kJ}{mol}
+                \end{align*}
+
+            \item
+                K is the value of \([X^*]\) at which the promoter is 50\% bound.
+
+                n is an effective measure of binding cooperativity.
+        \end{enumerate}
+
+    % Problem 9
+    \item
+        \begin{enumerate}
+            \item
+                \begin{align*}
+                    \alpha &= \frac{\ln(2)}{30\ min} = .0231\ min^{-1} \\
+                    Y_{ss} &= \frac{\beta}{\alpha} \\
+                    1000 \frac{molecules}{cell} &= \frac{\beta}{.0231\ min^{-1}} \\
+                    \beta &= 23.1 \frac{molecules}{cell\ min} \\
+                    T_{1/2} &= \frac{\ln(2)}{\alpha} \\
+                    &= \frac{\ln(2)}{.0231\ min^{-1}} \\
+                    &= 30\ min
+                \end{align*}
+
+                \begin{align*}
+                    \alpha_{deg} &= \frac{\ln(2)}{10\ min} = .0693\ min^{-1} \\
+                    \alpha_{td} &= \alpha_{dil} + \alpha_{deg} \\
+                    &= (.0231 + .0693)\ min^{-1} \\
+                    &= .0923\ min^{-1} \\
+                    T_{1/2} &= \frac{\ln(2)}{.0923\ min^{-1}} \\
+                    &= 7.5\ min \\
+                    \frac{\beta_{td}}{\beta} &= \frac{\alpha_{td}}{\alpha} \\
+                    &= \frac{\dfrac{ln(2)}{30} + \dfrac{ln(2)}{10}}{\dfrac{ln(2)}{30}} \\
+                    &= \frac{4\left(\dfrac{ln(2)}{30}\right)}{\dfrac{ln(2)}{30}} \\
+                    &= 4
+                \end{align*}
+
+            \item
+                \begin{align*}
+                    \beta_{unrep} &= 10 \cdot \beta_{simple} \\
+                    \beta_{unrep} &= 10 \cdot 23.1 \frac{molecules}{cell\ min} \\
+                    &= 231 \frac{molecules}{cell\ min} \\
+                    T_{1/2}^{NAR} &\approx \frac{K}{2 \beta_{unrep}} \\
+                    &= \frac{1000 \frac{molecules}{cell}}{2 \left( 231 \frac{molecules}{cell\ min} \right) } \\
+                    &= 2.165\ min \\
+                    \frac{T_{1/2}}{T_{1/2}^{NAR}} &= \frac{30\ min}{2.165\ min} \\
+                    &= 13.86 \\
+                \end{align*}
+
+                Negative autoregulation responds \(13.86\times\) faster than simple regulation.
+
+                Once each design reaches steady state:
+                \begin{align*}
+                    \frac{d[Y]}{dt} &= 0 \\
+                    \beta_{ss} - \alpha Y_{ss} &= 0 \\
+                    \beta_{ss} &= \alpha Y_{ss} \\
+                    \beta^{simple}_{ss} &= \alpha_{dil} Y_{ss} \\
+                    &= .0231\ min^{-1} \left( 1000 \frac{molecules}{cell} \right) \\
+                    &= 23.1 \frac{molecules}{cell\ min} \\
+                    \beta^{td}_{ss} &= \alpha_{td} Y_{ss} \\
+                    &= 4 \cdot \beta^{simple}_{ss} \\
+                    &= 92.4 \frac{molecules}{cell\ min} \\
+                    \text{For NAR, } Y_{ss} \approx K \\
+                    \beta^{NAR}_{ss} &\approx \alpha_{dil}K \\
+                    &= .0231\ min^{-1} \left( 1000 \frac{molecules}{cell} \right) \\
+                    &= 23.1 \frac{molecules}{cell\ min} \\
+                \end{align*}
+
+                Negative autoregulation requires an initial burst of production
+                \(\left( 231 \frac{molecules}{cell\ min}\right)\), but settles into the same steady state
+                production rate as simple regulation \(\left( 23.1 \frac{molecules}{cell\ min}\right)\).
+                Simple regulation with degradation maintains a rate \(4 \times\)
+                higher \(\left( 92.4 \frac{molecules}{cell\ min}\right)\).
+
+                When compared with simple regulation, the NAR design improves response time with a higher
+                initial rate of production, whereas the degradation design maintains a constant
+                higher production rate. These increased production rates come at an energetic
+                and material cost.
+                The NAR design's initial cost is the highest, but the produced proteins repress
+                their own promoters down to the same steady state rate as simple regulation.
+                Not only does this result in the best response time of the three designs, but its
+                ongoing cost is \(4 \times\) lower than the degradation design, which has no
+                tapering mechanism.
+
+                \item
+                On the rate-analysis plot, \(Y_{\text{ss}}\) is the fixed point where production equals removal
+                (\(d[Y]/dt = \beta([Y]) - \alpha[Y] = 0\)); it is stable because above \(Y_{\text{ss}}\) removal
+                exceeds production (\(d[Y]/dt < 0\)) and below \(Y_{\text{ss}}\) production exceeds removal
+                (\(d[Y]/dt > 0\)), restoring \([Y]\) to \(Y_{\text{ss}}\).
+                Under negative autoregulation, \(\beta([Y])\) decreases as \([Y]\) rises (unlike constant \(\beta\)
+                in simple regulation), so an upward fluctuation in \([Y]\) simultaneously increases removal and
+                decreases production (and vice versa).
+                This steepens the net restoring rate around \(Y_{\text{ss}}\), damping fluctuations in \([Y]\)
+                much more strongly than simple regulation.
+        \end{enumerate}
+
+    % Problem 10
+    \item
+        \begin{enumerate}
+            \item
+                \begin{align*}
+                    Y(t) &= Y_{st} \left( 1 - e^{-\alpha_y t} \right) \\
+                    K_{yz} &= Y_{st} \left( 1 - e^{-\alpha_y T_{ON}} \right) \\
+                    e^{-\alpha_y T_{ON}} &= 1 - \frac{K_{yz}}{Y_{st}} \\
+                    T_{ON} &= \frac{-\ln \left( 1 - \frac{K_{yz}}{Y_{st}} \right)}{\alpha_y} \\
+                    \alpha_y &= \frac{\ln(2)}{30\ min} = .0231\ min^{-1} \\
+                    \text{For } \frac{K_{yz}}{Y_{st}} = 0.5, \\
+                    T_{ON} &= \frac{-\ln(1 - .5)}{.0231\ min^{-1}} \\
+                    &= 30\ min \\
+                    \text{For } \frac{K_{yz}}{Y_{st}} = 0.9, \\
+                    T_{ON} &= \frac{-\ln(1 - .9)}{.0231\ min^{-1}} \\
+                    &= 99.66\ min \\
+                \end{align*}
+
+            \item
+                Z is not produced. For \(K_{yz}/Y_{\text{st}} = 0.5\), the turn-on delay is \(T_{\text{ON}} = 30\text{ min}\),
+                so a 20-min pulse of \(S_x\) ends before \(Y^*\) reaches its threshold (\(K_{yz}\)), and \(Y\) stops accumulating
+                and decays once \(S_x\) disappears.
+
+                The C1 FFL acts as a sign-sensitive delay element because Z is controlled by an AND gate requiring both \(X^*\) and
+                \(Y^*\). The on-step is delayed because \(Y^*\) is only produced once \(X^*\) appears and must accumulate
+                for time \(T_{\text{ON}}\) before Z is produced. The off-step has no delay. Removing \(S_x\)
+                immediately inactivates \(X^*\) and shuts off Z production right away without waiting for \(Y^*\) to decay.
+
+            \item
+                Feed-forward loops have three directed edges in a fixed acyclic arrangement
+                (\(\text{X} \to \text{Y}\), \(\text{Y} \to \text{Z}\), and \(\text{X} \to \text{Z}\)).
+                Because each edge can independently be either activating (\(+1\)) or repressing (\(-1\)),
+                there are \(2^3 = 8\) possible types.
+
+                Loops are coherent when the regulatory signals sent to Z match across both pathways.
+
+                (i.e. \( sign(X \rightarrow Z) = sign(X \rightarrow Y) \cdot sign(Y \rightarrow Z)\))
+
+                In the C1 FFL:
+                \begin{align*}
+                    sign(X \rightarrow Z) &= +1 \\
+                    sign(X \rightarrow Y) &= +1 \\
+                    sign(Y \rightarrow Z) &= +1 \\
+                    sign(X \rightarrow Z) &= sign(X \rightarrow Y) \cdot sign(Y \rightarrow Z) \\
+                    +1 &= +1 \cdot +1 \\
+                \end{align*}
+                Since both paths have the same net sign (\(+1 = +1\)), C1 is coherent.
+        \end{enumerate}
+\end{enumerate}
+
+\end{document}
