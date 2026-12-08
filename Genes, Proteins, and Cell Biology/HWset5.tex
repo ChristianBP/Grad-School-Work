@@ -158,11 +158,11 @@
                     J_{100\text{ kb}} &= J_{10\text{ kb}} \cdot 10^{-3/2} \\
                     &= \left(2.763 \times 10^{-9}\text{ M}\right) \cdot 10^{-3/2} \\
                     &= 8.739 \times 10^{-11}\text{ M} \\
-                    \text{For the 10 kb molecule:} \\
+                    \intertext{For the 10 kb molecule:}
                     \Delta G_{loop} &= -RT \ln(J) \\
                     &= -8.314 \frac{J}{mol K} \cdot 310.15\ K \cdot \ln(2.763 \cdot 10^{-9}) \\
                     &= 50.82 \frac{kJ}{mol} \\
-                    \text{For the 100 kb molecule:} \\
+                    \intertext{For the 100 kb molecule:}
                     \Delta G_{loop} &= -8.314 \frac{J}{mol K} \cdot 310.15\ K \cdot \ln(8.739 \cdot 10^{-11}) \\
                     &= 59.72 \frac{kJ}{mol} \\
                 \end{align*}
@@ -286,7 +286,10 @@
                     K_{eq} &= \frac{[R]_0 - [R]_{eq}}{[R]_{eq}} \\
                     3 &= \frac{1\ mM - [R]_{eq}}{[R]_{eq}} \\
                     [R]_{eq} &= .25\ mM \\
+                    \intertext{The following equation relates the fraction of the initial distance from
+                    equilibrium remaining at time \(t\) to the rate constants \(k_1\) and \(k_{-1}\):}
                     \frac{[R]_t - [R]_{eq}}{[R]_0 - [R]_{eq}} &= e^{-\left( k_1 + k_{-1} \right) t} \\
+                    \intertext{We're looking for \(t\) where the remaining distance is 1\% of the initial distance:}
                     .01 &= e^{-\left( k_1 + k_{-1} \right) t} \\
                     \ln(.01) &= -\left( .3\ min^{-1} + .1\ min^{-1} \right) t \\
                     t &= 11.51\ min \\
@@ -493,18 +496,12 @@
                     &= 8.33 \cdot 10^6 M^{-1} s^{-1} \\
                 \end{align*}
 
-            The bounds are:
+            The diffusion limit for a protein and a small molecule is:
+            \(k_{max} = 10^8 \text{--} 10^9 M^{-1} s^{-1}\).
 
-            protein \qquad \qquad - \(k_{max} = 10^8 \text{--} 10^9 M^{-1} s^{-1}\)
-
-            small molecule \quad - \(k_{max} = 10^{11} M^{-1} s^{-1}\)
-
-            When a protein is involved, the enzyme's specificity constant is
-            1 to 2 orders of magnitude (about \(12\text{--}120\times\)) below the bound,
+            The enzyme's specificity constant is 1 to 2 orders of magnitude
+            (about \(12\text{--}120\times\)) below the diffusion limit,
             so the enzyme is fairly efficient, but not yet diffusion-limited.
-            With only small molecules, the constant is 4 orders of magnitude
-            (about \(12,000\times\)) below the bound, farther from
-            being diffusion-limited, and less efficient.
 
             \item
                 Starting from the Michaelis--Menten equation and taking the reciprocal:
@@ -563,19 +560,37 @@
             \item
                 \(K_m\) equals the dissociation constant of the ES complex if \(k_{-1} \gg k_2\).
 
-                When \(k_{-1} \gg k_2\), the \(k_2\) in \(K_m\) is overwhelmed by \(k_{-1}\),
-                therefore:
+                When \(k_{-1} \gg k_2\), the substrate unbinds so often that the trickle of
+                substrate catalyzed into product is overwhelmed by the firehose of substrate
+                dissociating from enzyme. Therefore, the concentration required just to
+                maintain equilibrium with the firehose (\([S] = K_d\)) is barely lower than
+                the concentration required to also maintain steady state with the reaction
+                (\([S] = K_d \approx K_m\)).
+
+                When \(k_{-1} \gg k_2\), the \(k_2\) in \(K_m\) is overwhelmed
+                by \(k_{-1}\), therefore:
                 \[
                     K_m = \frac{k_{-1} + k_2}{k_1} \approx \frac{k_{-1}}{k_1} = K_d
                 \]
+
+                \begin{align*}
+                    v &= \frac{V_{max}[S]}{K_m + [S]} \\
+                    v &= \frac{100 \frac{\mu M}{min} (2\ \mu M)}{20\ \mu M + 2\ \mu M} \\
+                    &= 9.09 \frac{\mu M}{min}
+                \end{align*}
 
                 When \([S] \ll K_m\), [S] is overwhelmed by \(K_m\), so:
                 \begin{align*}
                     v &= \frac{V_{max}[S]}{K_m + [S]} \approx \left( \frac{V_{max}}{K_m} \right) [S]
                     \text{, which is first order.} \\
-                    v &= \frac{100 \frac{\mu M}{min}}{20\ \mu M} 2\ \mu M \\
+                    v &\approx \frac{100 \frac{\mu M}{min}}{20\ \mu M} 2\ \mu M \\
                     &= 10 \frac{\mu M}{min}
                 \end{align*}
+
+                The difference between the true and approximate v is \(\approx 10\%\).
+                This is more than an order of magnitude larger than the \(0.1\text{-}0.5\%\)
+                precision of the given table. Therefore, (for this problem) \([S] \not\ll K_m\)
+                and the true value is preferred.
         \end{enumerate}
 
     % Problem 8
@@ -634,9 +649,14 @@
                 \end{align*}
 
             \item
-                K is the value of \([X^*]\) at which the promoter is 50\% bound.
+                \(K\) measures the concentration \([\text{X}^*]\) required to achieve \(50\%\) of maximal
+                promoter activity, reflecting effective affinity (smaller \(K\) means stronger effective
+                binding, and larger \(K\) weaker).
 
-                n is an effective measure of binding cooperativity.
+                Rather than measuring the number of binding sites, \(n\) measures the effective
+                cooperativity and steepness of the response, where \(n > 1\) implies positive
+                cooperativity, \(n = 1\) implies independent binding, and \(n < 1\)
+                implies negative cooperativity.
         \end{enumerate}
 
     % Problem 9
@@ -748,10 +768,13 @@
                 so a 20-min pulse of \(S_x\) ends before \(Y^*\) reaches its threshold (\(K_{yz}\)), and \(Y\) stops accumulating
                 and decays once \(S_x\) disappears.
 
-                The C1 FFL acts as a sign-sensitive delay element because Z is controlled by an AND gate requiring both \(X^*\) and
-                \(Y^*\). The on-step is delayed because \(Y^*\) is only produced once \(X^*\) appears and must accumulate
-                for time \(T_{\text{ON}}\) before Z is produced. The off-step has no delay. Removing \(S_x\)
-                immediately inactivates \(X^*\) and shuts off Z production right away without waiting for \(Y^*\) to decay.
+                In a C1 FFL, Z is controlled by an AND gate requiring both \(X^*\) and \(Y^*\). While \(X^*\) signals Z
+                as soon as it appears, the on-step is delayed because \(Y^*\) is only produced after \(X^*\) appears
+                and must accumulate for time \(T_{\text{ON}}\) before Z receives the second signal required by its AND
+                gate and Z production begins. The off-step has no delay. Removing \(S_x\) immediately inactivates \(X^*\)
+                and shuts off Z production without waiting for \(Y^*\) to decay.
+                The difference between start and stop delays demonstrated by the C1 FFL is the definition of a
+                sign-sensitive delay element.
 
             \item
                 Feed-forward loops have three directed edges in a fixed acyclic arrangement
