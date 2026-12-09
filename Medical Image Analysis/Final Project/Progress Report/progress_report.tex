@@ -1,0 +1,142 @@
+
+\documentclass{article}
+\usepackage[left=2cm, right=2cm]{geometry}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage[symbol]{footmisc}
+\interfootnotelinepenalty=1000
+
+\title{
+    Progress Report \\
+    \Large Brain Tumor Segmentation in Multimodal MR Images \\
+    \large Medical Image Analysis - MATH 6346.001
+}
+\author{Christian Parker \\ CXP22004}
+
+\begin{document}
+
+\maketitle
+
+\section*{Introduction}
+Gliomas are among the deadliest types of cancer and constitute the most
+prevalent malignant primary brain tumors in adults \cite{deverdier20242024braintumorsegmentation}.
+MRIs play a critical role when medical professionals develop treatment plans
+or perform post-treatment assessments. Automated tumor segmentation could enhance
+a clinician's ability to identify and observe tumors or speed up the identification
+process for them, allowing their valuable time to be spent elsewhere.
+
+This project attempts task 1 of the BraTS 2024 Challenge.
+\footnote{A more recent challenge would be considered if the data for those
+challenges was easily accessible.}
+Since only 1.7\% of previous brain tumor segmentation research has been performed on
+pre-operative imaging \cite{doi:10.1148/ryai.220231}, BraTS focused this task on post-treatment imaging.
+Treatment related changes, such as resection cavities, blood products, post-radiation
+inflammation, and gliosis provide additional challenges which are absent for
+pre-treatment segmentation.
+
+
+Since 2020, nnU-Net has dominated the BraTS Challenge, with the dominance of U-Nets extending
+back to 2017 \cite{s25061838}.
+Given the near-decade long success of U-Net, this project follows suit and builds a U-Net
+from scratch with PyTorch. The initial model was trained to identify only the RC label
+using T2 images.
+This was chosen as a simpler problem to ensure the U-Net was working and the training time
+was reasonable. Resection cavity is the easiest label to identify because it is a hollow
+space left behind after part of a tumor is removed. These cavities show up fairly clearly on
+T2 images.
+
+
+\section*{Data}
+For this project, I used the task 1 data for the 2024 BraTS Post-Treatment Glioma Challenge.
+1350 sets of training data and 271 sets of validation/testing data were downloaded from
+the Synapse Platform where the challenge is hosted.
+\footnote{There are an additional 188 validation sets. However, their segmentation masks are
+not publicly available because the contestants are supposed to upload their validation set
+results directly to Synapse where the scores are calculated and returned by the challenge hosts.}
+Each set includes four different MRI scans:
+
+\begin{enumerate}
+    \item Pre-contrast T1-weighted (T1/t1n)
+    \item Post-contrast T1-weighted (T1Gd/t1c)
+    \item T2-weighted (T2/t2w)
+    \item T2 Fluid Attenuated Inversion Recovery (FLAIR/t2f)
+\end{enumerate}
+
+Each set also includes a mask segmenting the tumor into four sub-regions:
+
+\begin{enumerate}
+    \item Enhancing tissue (ET)
+    \item Non-enhancing tumor core (NETC)
+    \item Surrounding non-enhancing FLAIR hyperintensity (SNFH)
+    \item Resection cavity (RC)
+\end{enumerate}
+
+The annotations for each set were reviewed and approved by board-certified neuroradiologists.
+
+All MRIs and masks were loaded into a PyTorch Dataset. Images that did not contain the RC label
+were filtered out, leaving 1150 samples to train the model. The validation/testing set was
+split into 136 validation samples and 135 test samples. No filtering was done.
+Each image was resized to 128x128x128 using trilinear interpolation.
+The masks were resized likewise, using nearest neighbor interpolation.
+
+\section*{Methods}
+This project began by narrowing the problem to RC segment identification in T2 scans.
+This was determined to be a simpler problem to start with given RC segments tend to
+show up clearly on T2 scans and are larger and more continuous than the other labels.
+A U-Net\cite{ronneberger2015unetconvolutionalnetworksbiomedical} was constructed with
+four contracting layers, a bottleneck layer, and four expanding layers. Two convolutions
+are applied at each layer. Since MRIs are grayscale, there is only one input channel
+to the network. The output has 2 channels, one for the RC label and one for everything
+else.
+
+A combination of Cross Entropy (CE) and Dice Similarity Coefficient (DSC) were used for the
+loss function.
+They were weighted 0.2 and 0.8 respectively. DSC was primarily used because it weights true
+positives highly and ignores true negatives. Given the overwhelming nature of the background
+compared to RC, it was important to direct the model away from predicting background for every
+pixel. Cross Entropy was still included to provide stabilization during gradient descent.
+
+In the past couple days, I was able to get a model running with all MRIs as input and
+all labels as output. However, I've only run it through a couple test runs.
+I ran it through one full run to have results for this report.
+I haven't documented this model because there will likely be significant
+changes before I do another full run. And I might stick to the simpler model if
+this one is unsuccessful.
+
+\section*{Results}
+Loss, Dice Similarity Coefficient, and Intersection over Union
+were calculated for the test set:
+
+\begin{table}[ht]
+  \centering
+  \caption{Sample Table}
+  \label{tab:sample}
+  \begin{tabular}{l l l r r r}
+    \hline
+    Features & Labels & Epochs & Loss & Dice & IoU \\
+    \hline
+    T2 only & RC only & 20 & 0.4380 & 0.4557 & 0.3266 \\
+    All & All & 30 & 0.3807 & 0.5385 & 0.4081 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+I've trained many more models already, but most of them were discarded
+for one of the following reasons:
+
+\begin{enumerate}
+    \item I only used a small portion of the dataset.
+    \item There were bugs in my code.
+    \item The configuration had issues.
+\end{enumerate}
+
+\section*{Conclusion}
+
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\section*{Appendix}
+Matlab Code used to generate the results and other stuff you would like to attach.
+
+\end{document}
