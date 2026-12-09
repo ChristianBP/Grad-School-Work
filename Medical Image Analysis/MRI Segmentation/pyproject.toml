@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mri-segmentation"
+version = "0.1.0"
+description = "3D U-Net brain tumor segmentation on BraTS-GLI MRI scans using PyTorch and MONAI."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "matplotlib",
+  "monai",
+  "nibabel",
+  "numpy",
+  "pyyaml",
+  "torch",
+  "tqdm",
+]
+
+[project.optional-dependencies]
+dev = [
+  "ipykernel",
+  "pytest",
+  "ruff",
+]
+
+[tool.setuptools.packages.find]
+include = ["src*","scripts*"]
+
+[tool.pyright]
+reportPrivateImportUsage = false
+

@@ -1,0 +1,334 @@
+
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage[left=2cm, right=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{parskip}
+\usepackage[symbol]{footmisc}
+\interfootnotelinepenalty=1000
+\graphicspath{ {./images/} }
+
+\title{
+    Final Report \\
+    \Large Brain Tumor Segmentation in Multimodal MR Images \\
+    \large Medical Image Analysis - MATH 6346.001
+}
+\author{Christian Parker \\ CXP22004}
+
+\begin{document}
+
+\maketitle
+
+\section*{Introduction}
+Gliomas are among the deadliest types of cancer and constitute the most
+prevalent malignant primary brain tumors in adults \cite{deverdier20242024braintumorsegmentation}.
+MRIs play a critical role when medical professionals develop treatment plans
+or perform post-treatment assessments. Automated tumor segmentation could enhance
+a clinician's ability to identify and observe tumors or speed up the identification
+process for them, allowing their valuable time to be spent elsewhere.
+
+Since it began 2012, the Brain Tumor Segmentation (BraTS) challenge releases a variety of
+challenge tasks every year. This project attempts task 1 of the BraTS 2024 Challenge.
+\footnote{A more recent challenge would be considered if the data for those
+challenges was easily accessible.}
+Task 1 involves segmentation of glioma on post-treatment multi-modal MRIs.
+\footnote{Or 6 labels if you include tumor core (ET plus NETC) and whole tumor (ET plus SNFH plus NETC)}.
+Prior to 2024, BraTS primarily focused on the challenge that the extensive variability in
+appearance, shape, and histology of glioma poses to pre-operative segmentation \cite{s25061838}.
+Since (in 2023) only 1.7\% of previous brain tumor segmentation research had been
+performed on post-operative imaging \cite{doi:10.1148/ryai.220231}, BraTS focused their
+2024 task 1 on post-treatment imaging.
+Treatment related changes, such as resection cavities, blood products, post-radiation
+inflammation, and gliosis provide additional challenges which are absent for
+pre-treatment segmentation.
+
+Since 2020, nnU-Net has dominated the BraTS Challenge, with the dominance of U-Nets extending
+back to 2017 \cite{s25061838}.
+Given the near-decade long success of U-Net, this project follows suit and builds a U-Net
+from scratch with PyTorch. The initial model was trained to identify only the RC label
+using T2 images.
+This was chosen as a simpler problem to ensure I could build my own U-Net with PyTorch
+and train it in a reasonable amount of time.
+Resection cavities were determined to be the easiest label to identify. After resection,
+the cavity fills with cerebrospinal fluid, which shows up bright white on T2 MRIs.
+This makes them both easy to detect and to visually confirm.
+
+Dice Similarity Score (DSS) was used to evaluate each model. After the RC/T2W model was completed
+and trained, it achieved a DSS of 0.45. This was sufficient proof of concept, so I added
+all MRIs and labels and retrained from scratch. The second model performed better
+than the first with 0.53 DSS.
+
+At this point, I'd learned enough to feel confident leaning on packages and AI to speed up
+my workflow without diminishing my learning experience. MONAI is a Python package for medical-imaging
+AI. Their Segmentation Residual Network (SegResNet) model is a Residual U-Net based on the winning submission to the
+2018 BraTS GLI challenge. \cite{myronenko20183dmribraintumor}
+This was the primary model used for the rest of my work. In addition, I used many of their modules
+for data loading, image transformation, loss functions, and other helper functions.
+AI was primarily used for boilerplate code and helper functions (e.g. data preprocessing and visualization).
+Improving the processing pipeline, loss function, and model structure boosted the
+new model up to 0.6913 DSS.
+
+Further tweaks were made to the model, but only brought the model as high as 0.7188 DSS.
+The model is likely bounded by the limits on my access to compute and my time. With more
+compute, I could feed in larger chunks of the MRIs and increase the model size. More time
+would allow exploration of connected components and lesion-wise scoring, variational autoencoders,
+ensembles and many other techniques that were too time-intensive to be considered before this
+project's due date.
+
+\section*{Data}
+For this project, I used the task 1 data for the 2024 BraTS Post-Treatment Glioma Challenge.
+1350 sets of training data and 271 sets of validation/testing data were downloaded from
+the Synapse Platform where the challenge is hosted.
+\footnote{There are an additional 188 validation sets. However, their segmentation masks are
+not publicly available because the contestants are supposed to upload their validation set
+results directly to Synapse where the scores are calculated and returned by the challenge hosts.}
+Each set includes four different MRI scans:
+
+\begin{enumerate}
+    \item Pre-contrast T1-weighted (T1/t1n)
+    \item Post-contrast T1-weighted (T1Gd/t1c)
+    \item T2-weighted (T2/t2w)
+    \item T2 Fluid Attenuated Inversion Recovery (FLAIR/t2f)
+\end{enumerate}
+
+Each set also includes a mask segmenting the tumor into four sub-regions:
+
+\begin{enumerate}
+    \item Non-enhancing tumor core (NETC)
+    \item Surrounding non-enhancing FLAIR hyperintensity (SNFH)
+    \item Enhancing tissue (ET)
+    \item Resection cavity (RC)
+\end{enumerate}
+
+The annotations for each set were reviewed and approved by board-certified neuroradiologists.
+\cite{deverdier20242024braintumorsegmentation}
+
+All MRIs and masks were loaded into a PyTorch Dataset. Images that did not contain the RC label
+were filtered out, leaving 1150 samples to train the model. The validation/testing set was
+split into 136 validation samples and 135 test samples. No filtering was done.
+Each image was resized from (182,218,182) to (128,128,128) using trilinear interpolation.
+The masks were resized likewise, using nearest neighbor interpolation.
+
+\section*{Methods}
+\subsection*{Initial Model}
+This project began by narrowing the problem to RC segment identification in T2 scans.
+A U-Net\cite{ronneberger2015unetconvolutionalnetworksbiomedical} was constructed with
+four contracting layers, a bottleneck layer, and four expanding layers. Two convolutions
+are applied at each layer. Since MRIs are grayscale, there is only one input channel
+to the network. The output has 2 channels, one for the RC label and one for everything
+else.
+
+A combination of Cross Entropy (CE) and Dice Similarity Score (DSS) were used for the
+loss function.
+They were weighted 0.2 and 0.8 respectively. DSS was primarily used because it weights true
+positives highly and ignores true negatives. Given the overwhelming nature of the background
+compared to RC, it was important to direct the model away from predicting background for every
+pixel. Cross Entropy was still included to provide stabilization during gradient descent.
+
+Once a satisfactory DSS was achieved with the RC/T2W model, it was modified to 
+add 3 more input channels for the remaining 3 MRIs (T1, T1C, and FLAIR).
+Output channels were increased to 5 to include every label in the training set.
+
+\subsection*{Final Model}
+After satisfactory results on the U-Net model, I felt confident switching to
+MONAI's prebuilt SegResNet model. Based on the 2018 BraTS GLI winner, this model
+has three contracting layers with 1, 2, and 2 Residual Network (ResNet) blocks, one bottleneck
+layer with 4 ResNet blocks, and three expanding layers with 1 ResNet block each.
+\ref{fig:segresnet}
+Initial filters was set to 16 (meaning the number of channels output by each layer was:
+\(16 \rightarrow 32 \rightarrow 64 \rightarrow 128\ (\text{bottleneck}) \rightarrow
+64 \rightarrow 32 \rightarrow 16 \)).
+Rather than adding skip connections, the SegResNet sums them. Otherwise it is a typical
+U-Net.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[scale=0.25]{SegResNet}
+    \caption{
+        \parbox{3in}{Visualization of a SegResNet. Each green block is a ResNet block. The flow
+        of each block is shown in the bottom left. The bottom right flow is a variational
+        autoencoder which is not included in the MONAI implementation.
+        \cite{myronenko20183dmribraintumor}}
+    }
+    \label{fig:segresnet}
+\end{figure}
+
+In addition to swapping to SegResNet, improvements were made to the dataprocessing pipeline.
+Most MRI's had large empty margins. Rather than resizing the whole image, every MRI was
+cropped from (182,218,182) down to the smallest volume possible while still retaining all non-zero
+voxels. This decreased total volume per MRI by \(\approx 60\%\). During loading, volumes
+were further cropped down to a (128,128,128) patch at random. In addition, a random flip
+with probability 50\% was added for every axis, as well as minor perturbations to image
+intensity. Dice Cross Entropy Loss was used to balance penalties for class errors versus
+confidence errors. A cosine annealing learning rate was used to give the model more
+time to explore the loss landscape before learning rate drops.
+The model was trained for 100 epochs.
+
+After completing the initial model, a variety of parameters were adjusted and tested.
+The crop size was decreased to (96,96,96) to speed up training.
+This was combined with a bias towards selecting a foreground voxel as the random center
+(2:1 foreground to background ratio).
+The new model was trained for 100 epochs, tested, then trained for 100 more.
+The model size was increased by setting initial
+filters to 32 (which brought channel outputs for each layer up to: \(32 \rightarrow 64
+\rightarrow 128 \rightarrow 256\ (\text{bottleneck}) \rightarrow 128 \rightarrow 64 \rightarrow 32 \)).
+This was a \(4 \times\) increase in model size.
+Training time was also improved by taking 2 random crops per image rather than one.
+Number of epochs was decreased to 52 to compensate for doubling the number of images per epoch.
+Again the model was trained for 52 epochs, tested, then trained for 52 more.
+
+\section*{Results}
+For the first model, Loss, Dice Similarity Score, and Intersection over Union
+were calculated for the test set:
+
+\begin{table}[ht]
+  \centering
+  \caption{Custom U-Net Test Results}
+  \renewcommand{\arraystretch}{1.25}
+  \label{tab:unet_results}
+  \begin{tabular}{l l l r r r}
+    Features & Labels & Epochs & Loss & Dice & IoU \\
+    \hline
+    T2W only & RC only & 20 & 0.4380 & 0.4557 & 0.3266 \\
+    All & All & 30 & 0.3807 & 0.5385 & 0.4081 \\
+  \end{tabular}
+\end{table}
+
+For the second model, mean Dice Similarity Score
+and per label DSS were calculated for the test set:
+
+\begin{table}[ht]
+  \caption{SegResNet Dice Similarity Scores}
+  \renewcommand{\arraystretch}{1.25}
+  \label{tab:segresnet_results}
+    \begin{tabular}{c c l c c c c c c c}
+      Model & init\_filters & Loss Func. & Crop Size & Epochs & Mean & NETC & SNFH & ET & RC \\
+      \hline
+      A & 16 & DiceCE       & 128 & 100 & 0.6913 & 0.5834 & 0.8264 & 0.7743 & 0.5631 \\
+      B & 16 & DiceFocalLoss & 96 & 100 & 0.7140 & 0.6151 & 0.8306 & 0.7913 & 0.6072 \\
+      C & 16 & DiceFocalLoss & 96 & 200 & 0.7188 & 0.6033 & 0.8396 & 0.7944 & 0.6171 \\
+      D & 32 & DiceFocalLoss & 96 & 52  & 0.6997 & 0.5875 & 0.8220 & 0.7688 & 0.6045 \\
+      E & 32 & DiceFocalLoss & 96 & 104 & 0.7103 & 0.6126 & 0.8353 & 0.7784 & 0.6011 \\
+    \end{tabular}
+\end{table}
+
+After training and testing, a few predictions were examined for each model.
+Below are the findings.
+\subsection*{Custom U-Net: RC/T2W}
+A consistent theme throughout the results is that low scoring samples dragged down
+DSS and the first model is no exception.
+There were many samples where the model performed well (DSS: 0.86):
+\begin{center}
+    \begin{tabular}{c c c c}
+        \textbf{\large Mask} & \textbf{\large T2W} & \textbf{\large Pred} \\
+        \includegraphics[width=0.2\textwidth]{0.86d-2.4z/mask} &
+        \includegraphics[width=0.2\textwidth]{0.86d-2.4z/t2w} &
+        \includegraphics[width=0.2\textwidth]{0.86d-2.4z/pred}
+    \end{tabular}
+\end{center}
+
+But just as many performed poorly.
+Consider this sample where the DSS was 0.0298. The model
+correctly predicts RC at first. But continues predicting RC while
+the ground truth RC fades into tumor:
+
+\begin{center}
+    \begin{tabular}{c c c c}
+        \textbf{\large Mask} & \textbf{\large T2W} & \textbf{\large Pred} \\
+        \includegraphics[width=0.2\textwidth]{0.0298d-1.8z/mask} &
+        \includegraphics[width=0.2\textwidth]{0.0298d-1.8z/t2w} &
+        \includegraphics[width=0.2\textwidth]{0.0298d-1.8z/pred} \\
+        \includegraphics[width=0.2\textwidth]{0.0298d-2z/mask} &
+        \includegraphics[width=0.2\textwidth]{0.0298d-2z/t2w} &
+        \includegraphics[width=0.2\textwidth]{0.0298d-2z/pred}
+    \end{tabular}
+\end{center}
+
+This model has learned to detect any distorted region and label it RC.
+It is likely handicapped by only having one input and two output channels.
+Distorted regions that have labels in the ground truth mask are labeled as background
+in an RC-only mask. With the rest of the output labels available, the model could still
+flag those distorted regions, but with the correct label.
+
+\subsection*{Custom U-Net: All}
+Adding all 4 MRI channels and all 5 labels did in fact stabilize the model.
+Individual Dice scores were consistently between 0.3-0.7 rather
+than the high highs and low lows of the RC/T2W model. Even the predictions that
+scored under 0.3 DSS were in the ballpark of their mask. See the following with
+DSS: 0.2664:
+\begin{center}
+    \begin{tabular}{c c c c c c}
+        \textbf{\large Mask} & \textbf{\large Pred} & \textbf{\large T1} &
+        \textbf{\large T1C} & \textbf{\large T2W} & \textbf{\large FLAIR} \\
+        \includegraphics[width=0.14\textwidth]{0.2664d-ALL/mask} &
+        \includegraphics[width=0.14\textwidth]{0.2664d-ALL/pred} &
+        \includegraphics[width=0.14\textwidth]{0.2664d-ALL/t1n} &
+        \includegraphics[width=0.14\textwidth]{0.2664d-ALL/t1c} &
+        \includegraphics[width=0.14\textwidth]{0.2664d-ALL/t2w} &
+        \includegraphics[width=0.14\textwidth]{0.2664d-ALL/t2f}
+    \end{tabular}
+\end{center}
+
+\subsection*{Segmentation Residual Network}
+Given the similarity in their performance, the five SegResNets are discussed
+as a group in this section.
+
+Here are three examples with Dice scores of 0.9813, 0.7545, and 0.0 respectively:
+
+\begin{center}
+    \begin{tabular}{c c c c c c}
+        \textbf{\large Mask} & \textbf{\large Pred} & \textbf{\large T1} &
+        \textbf{\large T1C} & \textbf{\large T2W} & \textbf{\large FLAIR} \\
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02504-100/gt_overlay} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02504-100/pred_overlay} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02504-100/t1n} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02504-100/t1c} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02504-100/t2w} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02504-100/t2f} \\ \\
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02481-102/gt_overlay} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02481-102/pred_overlay} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02481-102/t1n} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02481-102/t1c} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02481-102/t2w} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02481-102/t2f} \\ \\
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02618-102/gt_overlay} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02618-102/pred_overlay} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02618-102/t1n} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02618-102/t1c} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02618-102/t2w} &
+        \includegraphics[width=0.14\textwidth]{BraTS-GLI-02618-102/t2f}
+    \end{tabular}
+\end{center}
+
+These three samples are representative of SegResNet performance across
+the board. The model easily scores 0.75 DSS or higher on the large
+samples which constitute the majority of the dataset, but small
+tumors remain completely undetected.
+I attempted to address these issues by switching to Dice Focal Loss.
+Focal loss is the same as Cross Entropy, but easy classes become downweighted
+over the course of training. I also increased the size of the model to no effect.
+
+\section*{Conclusion}
+This project set out to achieve a DSS score of 0.70 on the 2024 BraTS GLI Challenge.
+Two types of models were built. The first mirrored the original U-Net and was
+built from scratch with PyTorch. This provided an excellent opportunity to learn
+about convolutional blocks, U-Nets, PyTorch, MRIs, and the BraTS GLI dataset.
+The results were mediocre (DSS 0.53) but promising. Moving to MONAI's prebuilt
+SegResNet sped up development, halved training time, and provided access to
+many useful transformations, loss functions, and helper functions.
+This second model quickly outperformed the first with a DSS of 0.6774.
+Unfortunately, the adjustments tested with this model only resulted in
+modest improvement (max DSS: 0.7188). There are many more modifications that
+were considered for
+this project, but ultimately discarded due to time and resource restraints.
+Some of those include exploration of connected components and lesion-wise
+scoring, variational autoencoders, and ensembles.
+However, this was still a successful project. The highest DSS achieved
+crept above the target score of 0.70, and I learned a significant amount
+of information on glioma, MRIs, U-Nets, and image segmentation.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

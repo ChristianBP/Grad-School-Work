@@ -1,4 +1,12 @@
+data
+logs
+.vscode
+
+# Python
 *.pyc
+.venv
+.conda
+*.egg-info/
 
 # Latex
 *.aux
